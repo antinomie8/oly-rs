@@ -7,6 +7,10 @@ use std::{fs, path::Path};
 pub struct Arguments {
 	#[arg(help = "Queries to filter problems (key:value or plain text, ANDed)")]
 	pub queries: Vec<String>,
+
+	/// Output the full path of each matching solution file
+	#[arg(long)]
+	pub path: bool,
 }
 
 fn is_yaml(line: &str) -> bool {
@@ -72,12 +76,13 @@ fn visit_and_search(
 	path: &Path,
 	queries: &[String],
 	opts: &Config,
+	args: &Arguments,
 ) -> Result<(), Box<dyn std::error::Error>> {
 	for entry in fs::read_dir(path)? {
 		let entry = entry?;
 		let p = entry.path();
 		if p.is_dir() {
-			visit_and_search(&p, queries, opts)?;
+			visit_and_search(&p, queries, opts, args)?;
 		} else if p.is_file() {
 			// Only consider solution files to avoid noise from figures etc.
 			let stem_ok = p.file_stem().and_then(|s| s.to_str()) == Some("solution");
@@ -97,6 +102,10 @@ fn visit_and_search(
 				continue;
 			}
 			if matches_queries(&p, queries) {
+				if args.path {
+					println!("{}", fs::canonicalize(&p)?.display());
+					continue;
+				}
 				// extract source name for output (consistent with `list`)
 				let yaml_str = fs::read_to_string(&p)
 					.unwrap_or_default()
@@ -130,6 +139,6 @@ pub fn run(args: &Arguments, opts: &Config) -> Result<(), Box<dyn std::error::Er
 		log::error!("{} does not exist !", opts.base_path.display());
 		return Ok(());
 	}
-	visit_and_search(&opts.base_path, &args.queries, opts)?;
+	visit_and_search(&opts.base_path, &args.queries, opts, args)?;
 	Ok(())
 }
