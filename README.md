@@ -2,7 +2,7 @@
 A CLI for managing olympiad problem solutions.
 
 ## Installation
-You will need git and cargo (the Rust toolchain) to clone and build the project.
+You will need git and cargo to clone and build the project.
 Alternatively, you can grab an executable from
 [GitHub releases](https://github.com/antinomie8/oly/releases).
 
@@ -15,9 +15,10 @@ curl -fsSL https://raw.githubusercontent.com/antinomie8/oly/main/install.sh | ba
 
 To build the project yourself, you can
 ```sh
-git clone https://github.com/antinomie8/oly
-cd oly/rust-rewrite
-cargo build --release
+git clone https://github.com/antinomie8/oly-rs
+cargo install --path .
+# or if you don't have cargo's local binaries path in $PATH:
+cargo build -- release
 cp target/release/oly ~/.local/bin/oly # or anywhere in $PATH
 ```
 
